@@ -1,0 +1,26 @@
+{
+  "city_id": "bengaluru",
+  "n_nodes": 185,
+  "n_edges": 265,
+  "synthetic_edges": 0,
+  "lcc_before_heal": 181,
+  "lcc_after_heal": 181,
+  "connectivity_ratio": 0.9784,
+  "apls": 0.612,
+  "resilience_index_3": 0.8322,
+  "resilience_index_5": 0.7725,
+  "gatekeeper_count": 19,
+  "flood_critical_count": 3,
+  "ablation": [
+    {"n_removed": 1, "node_id": 106, "betweenness": 0.2395, "lcc_size": 180, "lcc_fraction": 0.9730, "efficiency": 0.000585, "resilience_index": 0.9568},
+    {"n_removed": 2, "node_id": 82,  "betweenness": 0.3404, "lcc_size": 179, "lcc_fraction": 0.9676, "efficiency": 0.000544, "resilience_index": 0.8883},
+    {"n_removed": 3, "node_id": 118, "betweenness": 0.2411, "lcc_size": 178, "lcc_fraction": 0.9622, "efficiency": 0.000524, "resilience_index": 0.8558},
+    {"n_removed": 4, "node_id": 49,  "betweenness": 0.2391, "lcc_size": 177, "lcc_fraction": 0.9568, "efficiency": 0.000509, "resilience_index": 0.8322},
+    {"n_removed": 5, "node_id": 142, "betweenness": 0.2447, "lcc_size": 176, "lcc_fraction": 0.9514, "efficiency": 0.000495, "resilience_index": 0.8098},
+    {"n_removed": 6, "node_id": 46,  "betweenness": 0.2726, "lcc_size": 175, "lcc_fraction": 0.9459, "efficiency": 0.000473, "resilience_index": 0.7725},
+    {"n_removed": 7, "node_id": 159, "betweenness": 0.2909, "lcc_size": 172, "lcc_fraction": 0.9297, "efficiency": 0.000440, "resilience_index": 0.7198},
+    {"n_removed": 8, "node_id": 14,  "betweenness": 0.4566, "lcc_size": 102, "lcc_fraction": 0.5514, "efficiency": 0.000243, "resilience_index": 0.3970},
+    {"n_removed": 9, "node_id": 80,  "betweenness": 0.0989, "lcc_size": 101, "lcc_fraction": 0.5459, "efficiency": 0.000224, "resilience_index": 0.3667},
+    {"n_removed": 10,"node_id": 89,  "betweenness": 0.1295, "lcc_size": 100, "lcc_fraction": 0.5405, "efficiency": 0.000211, "resilience_index": 0.3446}
+  ]
+}

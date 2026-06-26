@@ -1,0 +1,8 @@
+{"step": "loading_model", "pct": 0, "ts": 1782039586.4288902}
+{"step": "segmenting", "pct": 10, "ts": 1782039589.243593}
+{"step": "skeletonizing", "pct": 25, "ts": 1782039589.78438}
+{"step": "healing", "pct": 38, "ts": 1782039589.8740191}
+{"step": "elevation", "pct": 48, "ts": 1782039589.878919}
+{"step": "criticality", "pct": 58, "ts": 1782039593.142004}
+{"step": "zones", "pct": 75, "ts": 1782039593.168309}
+{"step": "apls", "pct": 85, "ts": 1782039593.1734111}
