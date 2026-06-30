@@ -1,184 +1,257 @@
-# SatMesh
+# 🛰️ Sunniva — Road Resilience from Space
 
-Occlusion-robust road extraction and network-resilience analysis from satellite imagery.
+> **ISRO Bharatiya Antariksh Hackathon 2026 · Problem Statement 4 · Route Resilience**
 
-Built for the **ISRO Bharatiya Antariksh Hackathon 2026, Problem Statement 4 — Route Resilience.**
-
----
-
-## Problem
-
-Urban road networks extracted from satellite imagery suffer two compounding failures. First, tree canopy, building shadows, and cloud cover produce fragmented road masks that are topologically disconnected and unusable for routing or disaster planning. Second, even complete road maps rarely quantify which intersections are structural bottlenecks — the single points whose removal most damages the network.
-
-SatMesh addresses both: an occlusion-robust **SegFormer** segmentation model produces continuous road masks, and a **graph-theoretic** pipeline heals the gaps, identifies critical "gatekeeper" nodes, and measures network resilience under simulated failure. A web dashboard runs the whole pipeline per city and visualises the result.
+**Team Lead:** Harsheet Dwivedi  
+**Team:** Avi Shukla · Chittransh Sharma
 
 ---
 
-## Pipeline
+## 🧒 What does this do? (Like you're 10)
 
-```
-satellite tile ──▶ SegFormer (road mask) ──▶ skeletonise ──▶ MST gap-healing
-   (Esri / Sentinel-2)                                         (occlusion-aware,
-                                                                extended-line)
-        │                                                            │
-        └────────────────────────────────────────────────┐         ▼
-                                                  betweenness criticality
-                                                  + node-ablation stress test
-                                                  + Resilience Index + APLS
-```
+Imagine you're looking at Google Maps. But instead of Google drawing the roads, **a satellite took a photo from space** and our computer figured out where all the roads are — even when **trees, clouds, or building shadows are hiding them**.
 
-The same trained model feeds both the offline evaluation and the live dashboard.
+Then we asked: **"What happens to these roads during a flood or earthquake?"**
+
+And we built a whole system that:
+1. 📸 Looks at the satellite photo
+2. 🤖 Finds all the roads (even the hidden ones under trees)
+3. 🩹 Fixes broken road pieces back together
+4. 🎯 Finds which roads are the most important (if these break, the whole city is cut off)
+5. 💧 Simulates what happens during a flood, earthquake, or road blockage
+6. 🗺️ Lets you draw a route and watch it **automatically reroute around the disaster in real time**
 
 ---
 
-## Repository layout
+## 🤔 Why does this matter?
+
+When a flood hits a city, **emergency services need to know which roads are still safe**.
+
+Standard satellite road maps have a big problem: **trees and clouds block the view**, so roads look broken and disconnected. You can't route through a broken map.
+
+Sunniva solves this. We look **through** the trees, fix the gaps, and produce a continuous road network that emergency planners can actually use.
+
+---
+
+## 🏗️ How it works (step by step)
 
 ```
-src/
-  model/
-    segformer.py        SegFormer MiT-B4 (3-ch RGB and 4-ch RGB+NIR builders)
-    loss.py             Dice + weighted-BCE + soft-clDice (topology) loss
-    train.py            two-stage trainer, RoadDS, occlusion augmentation
-    infer.py            mask prediction (CUDA / MPS / CPU)
-  graph/
-    skeleton.py         mask -> nodes/edges graph
-    heal.py             MST gap-healing with extended-line (occlusion-aware) bridging
-    criticality.py      betweenness centrality + node-ablation curve
-    zones.py            critical / vulnerable / resilient zone classification
-    apls.py             Average Path Length Score vs OSM
-    dem.py              SRTM elevation + flood-vulnerable node marking
-  data/
-    sentinel_dl.py      Sentinel-2 download (Microsoft Planetary Computer STAC)
-    mask_raster.py      OSM road fetch + rasterise to masks
-    city_config.py      cities.json loader
-  pipeline.py           end-to-end: mask -> graph -> criticality -> APLS
-
-scripts/
-  build_highres_dataset.py   Esri World Imagery (~0.6 m) + OSM masks, 29 regions
-  prepare_india_dataset.py   Sentinel-2 (10 m) tiles + published India dataset ingest
-  auto_label.py              self-training pseudo-labels fused with OSM
-  train.py                   training launcher (stage-1 pretrain, stage-2 fine-tune)
-  kaggle_b4_train.py         Kaggle T4 runner
-
-api/
-  main.py             FastAPI: cities, run (SSE), metrics, graph, reroute/scenario
-  pipeline_runner.py  streams pipeline progress
-  graph_api.py        rerouting / node-disable / stress scenarios
-dashboard/web/        MapLibre GL dashboard (graph / heatmap / mask / satellite)
-
-cities.json           dashboard cities (bbox, center, flood threshold)
-data/train_regions.json   29 training regions (metros, rural, terrains)
-eval/                 track_a.py, apls_eval.py, full_eval.py
-docs/                 problem_statement.md, approach.md, getting_started.md
-checkpoints/          segformer_india_v1.pth, segformer_india_v2.pth
+📸 Satellite Photo
+      ↓
+🤖 AI Model (SegFormer) finds the roads
+      ↓
+🩹 Gap Healer fixes broken pieces (MST algorithm)
+      ↓
+🕸️ Road Graph is built (dots = intersections, lines = roads)
+      ↓
+🎯 Criticality Engine finds the most important intersections
+      ↓
+💧 Disaster Simulator (flood / earthquake / blockage)
+      ↓
+📊 Dashboard shows damage live + reroutes your path
 ```
 
 ---
 
-## Segmentation model
+## 🗂️ Project Structure (for teammates)
 
-**Architecture.** True SegFormer (`smp.Segformer`, MiT-B4 encoder) — a transformer whose global self-attention provides the long-range context needed to infer roads under canopy and shadow.
-
-**Resolution matters.** Road width is the hard constraint:
-- **High-res (~0.3–0.6 m)** — Esri World Imagery, DeepGlobe, Cartosat-3. Dense urban lanes/gullies are visible; strict IoU > 70 % is achievable.
-- **Sentinel-2 (10 m)** — roads are 1–2 px / sub-pixel; only major arterials resolve. Use relaxed-IoU.
-
-So SatMesh trains per target resolution. The primary path is **high-res Esri + OSM** (`build_highres_dataset.py`).
-
-**Loss.** `Dice (0.4) + weighted-BCE (0.3) + soft-clDice (0.3)`. The clDice term (Shit et al., CVPR 2021) is a bidirectional topology loss on soft skeletons — it penalises both broken and hallucinated roads, directly targeting connectivity under occlusion. Runs every epoch (stable).
-
-**Occlusion augmentation.** `CanopyOcclusionOnRoad` paints green tree canopy and dark building shadows over road pixels across a wide size range, so the model learns to bridge gaps of varying length (per the Chesapeake-RSC "Seeing Roads Through Trees" finding that recall falls with gap distance).
-
-**Auto-labelling.** `auto_label.py` runs the trained model over fresh tiles and fuses confident predictions with OSM (`mask = OSM ∪ confident-model`), growing label coverage past OSM's gaps without removing verified roads.
+```
+Sunniva/
+│
+├── 📁 src/                     ← All the AI and graph code
+│   ├── model/                  ← The road-finding AI (SegFormer)
+│   │   ├── train.py            ← How we trained the AI
+│   │   └── predict.py          ← How the AI reads a satellite photo
+│   │
+│   ├── graph/                  ← The road network logic
+│   │   ├── skeleton.py         ← Turns road mask → lines
+│   │   ├── heal.py             ← Fixes broken/disconnected roads
+│   │   ├── criticality.py      ← Finds the most important intersections
+│   │   └── dem.py              ← Reads elevation data (how high each road is)
+│   │
+│   └── pipeline.py             ← Runs everything start to finish
+│
+├── 📁 api/                     ← The web server
+│   ├── main.py                 ← FastAPI server (runs on port 8011)
+│   ├── graph_api.py            ← Road graph API (routing, scenarios)
+│   └── pipeline_runner.py      ← Runs the AI pipeline and streams progress
+│
+├── 📁 dashboard/resilience/    ← The interactive web dashboard
+│   └── index.html              ← The entire dashboard (map + panels + UI)
+│
+├── 📁 scripts/                 ← Helper scripts
+│   └── build_resilience_demo_all.py  ← Downloads city data from OSM + SRTM
+│
+├── 📁 outputs/                 ← Results get saved here
+│   └── bengaluru/
+│       ├── satellite.jpg       ← Input satellite tile
+│       ├── road_mask.png       ← What the AI sees (before healing)
+│       ├── healed_graph.gpickle← The fixed road network
+│       └── summary.json        ← All the metrics
+│
+└── 📁 dashboard/resilience/
+    ├── bengaluru_resilience.json  ← Precomputed city data
+    ├── delhi_resilience.json
+    ├── mumbai_resilience.json
+    └── chennai_resilience.json
+```
 
 ---
 
-## Graph resilience
+## 🚀 How to run it (for teammates)
 
-From a predicted mask, `pipeline.py`:
-1. **Skeletonises** the mask into a node/edge graph.
-2. **Heals gaps** — MST bridging gated by distance, stub angle, and an **extended-line mask check**: a road broken by shadow still leaves faint road pixels along the connector, while a bridge over open background does not.
-3. **Scores criticality** — betweenness centrality finds gatekeeper intersections; node-ablation removes the top nodes and recomputes global efficiency.
-4. **Resilience Index** — baseline vs perturbed average shortest-path; lower = more vulnerable.
-5. **APLS** vs the OSM graph for topological accuracy.
-
-A cache guard stages each run in `outputs/<city>/run_<ts>/` and only promotes it if the graph is non-degenerate, so a bad inference can't overwrite known-good outputs.
-
----
-
-## Running the dashboard
-
+### Step 1 — Install Python requirements
 ```bash
 pip install -r requirements.txt
-uvicorn api.main:app --port 8011 --reload
-# open http://localhost:8011
 ```
 
-Pick a city, click **Run Pipeline** (streams progress via SSE), then explore the
-graph / criticality heatmap / road mask / satellite views, run flood/seismic/
-gatekeeper-collapse stress tests, and compute reroutes.
-
----
-
-## Training
-
-Two checkpoints, multi-resolution (see `~/.claude/plans/` / `docs/approach.md`):
-
+### Step 2 — Start the server
 ```bash
-# Checkpoint B — high-res 0.5 m base (DeepGlobe), strict-IoU target
-python scripts/train.py --encoder mit_b4 --img-size 768 --batch 14 \
-    --grad-checkpoint --epochs 50
-
-# Build the India high-res dataset (Esri + OSM, 29 regions) — needs internet
-python scripts/build_highres_dataset.py --regions all --zoom 18 --windows 30 \
-    --out data/india_highres/train
-
-# Checkpoint A — fine-tune the 3-ch base on high-res India RGB
-python scripts/train.py --skip-stage1 --no-nir \
-    --india-dir data/india_highres/train \
-    --encoder mit_b4 --img-size 512 --batch2 4 --epochs2 30 --grad-checkpoint
+python -m uvicorn api.main:app --port 8011
 ```
 
-`--clahe` enables CLAHE+gamma enhancement (recommended for the 10 m Sentinel-2 path).
+### Step 3 — Open the dashboard
+Open your browser and go to:
+```
+http://localhost:8011
+```
+
+That's it. The dashboard loads with all 4 cities ready.
 
 ---
 
-## Evaluation targets (PS4 rubric)
+## 🎮 How to use the dashboard
 
-| Metric | Stage | Notes |
+| Feature | How to use |
+|---|---|
+| **Switch City** | Dropdown at the top — pick Bengaluru, Delhi, Mumbai, or Chennai |
+| **Map Style** | Bottom-left: Dark / Satellite / Network (Net) |
+| **Run Disaster** | Right panel → pick Flood/Quake/Gatekeeper/Blockage → press ▶ |
+| **Draw a Route** | Right panel → Set Start → click map → Set End → click map |
+| **AI Pipeline** | Click "Run AI Pipeline" button in the header |
+
+---
+
+## 🧠 The AI Model
+
+We use **SegFormer** with a **MiT-B4** encoder — a state of the art image segmentation model.
+
+What makes ours special:
+- **clDice loss** — punishes the model if it breaks a road connection (most models don't care)
+- **Occlusion Augmentation** — during training we painted fake trees and shadows on roads so the model learns to see through them
+- **MST Gap Healing** — after the model outputs, we auto-connect road stubs that are close, aligned, and under shadow (no fake connections)
+
+---
+
+## 📊 Key Results
+
+| Metric | Value |
+|---|---|
+| Network Connectivity (Bengaluru) | 97.8% |
+| APLS Score | 0.612 |
+| Resilience Index (top 3 gatekeepers removed) | 0.832 |
+| Resilience Index (top 5 gatekeepers removed) | 0.772 |
+| Cities Supported | Bengaluru, Delhi, Mumbai, Chennai |
+
+---
+
+## 🗺️ Cities Covered
+
+| City | Intersections | Road Segments |
 |---|---|---|
-| IoU / Dice | segmentation | strict on high-res; relaxed (3–5 px) on 10 m |
-| Occlusion-Recall | segmentation | clDice + occlusion augmentation target this |
-| Connectivity Ratio | graph | largest connected component after MST healing |
-| Topological Accuracy | graph | APLS vs OSM ground truth |
-| Resilience Index | graph | baseline / perturbed average shortest path |
+| Bengaluru | 9,590 | 13,686 |
+| Delhi | 3,621 | 5,314 |
+| Mumbai | 4,182 | 5,551 |
+| Chennai | 6,103 | 8,535 |
 
-Scoring is **50 % segmentation / 50 % graph-theoretic resilience.**
-
----
-
-## Data sources
-
-| Dataset | Use | Access |
-|---|---|---|
-| Esri World Imagery | high-res training imagery (~0.6 m) | XYZ tiles (no key) |
-| OpenStreetMap | auto-generated masks + graph baseline | `osmnx` (ODbL) |
-| DeepGlobe Road Extraction | 0.5 m pretraining | [Kaggle](https://www.kaggle.com/datasets/balraj98/deepglobe-road-extraction-dataset) |
-| Sentinel-2 (Planetary Computer) | 10 m India inference/training | STAC API |
-| India Sentinel-2 Roads | 10 m India fine-tune (5634 tiles) | [Zenodo 15765738](https://zenodo.org/records/15765738) |
-| PMGSY GeoSadak / MoRTH / Bhuvan | govt road vectors (`--road-vectors`) | open-government |
-| Resourcesat LISS-IV / Cartosat-3 | Indian imagery (5.8 m / high-res) | [Bhoonidhi](https://bhoonidhi.nrsc.gov.in/) / ISRO finale |
+All data is real — sourced from **OpenStreetMap** (road network) and **SRTM satellite elevation data** (height above sea level per node).
 
 ---
 
-## Dependencies
+## 🎯 Disaster Scenarios
+
+### 💧 Monsoon Flood
+Water rises based on real elevation data. Low-lying roads flood first. Watch the network fragment from the bottom up.
+
+### 🌍 Seismic Event
+Click anywhere on the map to place the earthquake epicenter. The damage radius expands outward. All nodes within the radius are disabled.
+
+### 🎯 Gatekeeper Collapse
+Disables intersections from most critical to least critical (by betweenness centrality). This is a "targeted attack" simulation.
+
+### 🚧 Arterial Blockage
+Simulates a major road blockage (construction / accident) starting at the most critical intersection and spreading along the main corridor.
+
+---
+
+## 🔬 What is Betweenness Centrality?
+
+Imagine every person in the city needs to travel somewhere. They all take the shortest route.
+
+**Betweenness centrality** measures: *"How many of those routes pass through this intersection?"*
+
+An intersection with **high betweenness** = a bottleneck. If it breaks, **a huge fraction of all city routes are cut off**.
+
+These are your **Gatekeeper Nodes** (shown in red on the map).
+
+---
+
+## 🛣️ Interactive Route Planner
+
+1. Click **Set Start** → click an intersection on the map (green dot appears)
+2. Click **Set End** → click another intersection (red dot appears)
+3. A **cyan line** appears showing the shortest path
+4. Run a disaster simulation → **the route automatically reroutes** around damage
+5. If the destination is completely cut off → **"ROUTE BLOCKED!"** warning appears
+
+---
+
+## 📡 API Endpoints
+
+The backend server exposes these endpoints:
 
 ```
-torch >= 2.0          segmentation-models-pytorch >= 0.3
-albumentations >= 1.3 opencv-python >= 4.8
-osmnx >= 2.0          networkx >= 3.2
-rasterio              geopandas
-fastapi               uvicorn
+GET  /cities                          → list all cities
+GET  /cities/{city}/metrics           → get city network metrics
+GET  /cities/{city}/run?mock=true     → stream AI pipeline progress (SSE)
+POST /cities/{city}/reroute           → compute shortest path avoiding disabled nodes
+POST /cities/{city}/disable           → disable a node and get impact stats
+POST /cities/{city}/scenario          → run flood/earthquake/collapse scenario
 ```
 
-Full list in `requirements.txt`.
+---
+
+## 🔧 Tech Stack
+
+| Layer | Technology |
+|---|---|
+| AI Model | PyTorch · HuggingFace Transformers · SegFormer MiT-B4 |
+| Road Graph | NetworkX · OSMnx · Shapely |
+| Elevation | SRTM via AWS Terrarium tiles |
+| Backend | FastAPI · Uvicorn |
+| Frontend | MapLibre GL JS · Vanilla JS · CSS |
+| Data Source | OpenStreetMap · Esri World Imagery |
+
+---
+
+## 👥 Team
+
+| Name | Role |
+|---|---|
+| **Harsheet Dwivedi** | Team Lead · AI Pipeline · Graph Engine · Dashboard |
+| **Avi Shukla** | Segmentation Model · Training · Evaluation |
+| **Chittransh Sharma** | Data Pipeline · City Datasets · API |
+
+---
+
+## 📄 References
+
+- [clDice — Topology-Preserving Loss (CVPR 2021)](refs/cldice-cvpr2021.md)
+- [APLS — Average Path Length Similarity (SpaceNet 5)](refs/apls-spacenet5.md)
+- [Betweenness Centrality in Urban Vulnerability](refs/betweenness-urban-vulnerability.md)
+- [Flood Resilience in Road Networks (2023)](refs/flood-resilience-2023.md)
+- [SAM Road Graph (2024)](refs/sam-road-graph-2024.md)
+
+---
+
+*Built with ❤️ for ISRO BAH 2026 · Problem Statement 4*
