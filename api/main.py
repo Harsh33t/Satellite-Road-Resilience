@@ -9,7 +9,7 @@ from pathlib import Path
 from api.graph_api import GraphAPI
 from api.pipeline_runner import start_pipeline, get_status, stream_mock
 
-app = FastAPI(title="SatMesh API")
+app = FastAPI(title="Sunniva API")
 
 app.add_middleware(
     CORSMiddleware,
@@ -78,7 +78,7 @@ def city_mask(city_id: str):
     return FileResponse(str(mask_path), media_type="image/png")
 
 
-@app.post("/cities/{city_id}/run")
+@app.get("/cities/{city_id}/run")
 def run_pipeline(city_id: str, checkpoint: str = "checkpoints/segformer_india_v2.pth",
                  encoder: str = "mit_b4", mock: bool = False):
     if mock:
@@ -110,4 +110,4 @@ def run_scenario(city_id: str, body: dict):
     return _graph_api.run_scenario(city_id, scenario_type, params)
 
 
-app.mount("/", StaticFiles(directory="dashboard/web", html=True), name="dashboard")
+app.mount("/", StaticFiles(directory="dashboard/resilience", html=True), name="dashboard")

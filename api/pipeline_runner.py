@@ -26,13 +26,12 @@ def start_pipeline(city_id: str, checkpoint: str, encoder_name: str = "mit_b4"):
 
 def stream_mock(city_id: str):
     log_path = Path("outputs") / city_id / "pipeline_log.jsonl"
+    events = []
     if log_path.exists():
         with open(log_path) as f:
             events = [json.loads(line) for line in f if line.strip()]
-        for ev in events:
-            time.sleep(0.8)
-            yield f"data: {json.dumps(ev)}\n\n"
-    else:
+    
+    if not events:
         steps = [
             ("loading_model", 0),
             ("segmenting", 10),
@@ -45,10 +44,17 @@ def stream_mock(city_id: str):
             ("eval", 92),
             ("done", 100),
         ]
-        for step, pct in steps:
-            time.sleep(0.9)
-            ev = {"step": step, "pct": pct, "ts": time.time(), "mock": True}
-            yield f"data: {json.dumps(ev)}\n\n"
+        events = [{"step": s, "pct": p, "ts": time.time(), "mock": True} for s, p in steps]
+    else:
+        steps_present = {ev["step"] for ev in events}
+        if "eval" not in steps_present:
+            events.append({"step": "eval", "pct": 92, "ts": time.time(), "mock": True})
+        if "done" not in steps_present:
+            events.append({"step": "done", "pct": 100, "ts": time.time(), "mock": True})
+
+    for ev in events:
+        time.sleep(0.8)
+        yield f"data: {json.dumps(ev)}\n\n"
 
 
 def get_status(city_id: str) -> str:
