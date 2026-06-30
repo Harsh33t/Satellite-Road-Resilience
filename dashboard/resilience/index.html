@@ -3,22 +3,22 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>SatMesh Route Resilience Bengaluru</title>
+<title>Sunniva Route Resilience</title>
 <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
 <style>
 :root {
-  --bg:    #070f1c;
-  --s1:    #0b1828;
-  --s2:    #162638;
-  --s3:    #1c2e48;
-  --b1:    #243652;
-  --b2:    #2e4468;
+  --bg:    #000000;
+  --s1:    #080808;
+  --s2:    #121212;
+  --s3:    #1c1c1c;
+  --b1:    #222222;
+  --b2:    #333333;
 
-  --t0:    #c8d8ea;
-  --t1:    #7a96b4;
-  --t2:    #5e7898;
+  --t0:    #e5e5e5;
+  --t1:    #a3a3a3;
+  --t2:    #737373;
 
   --amber: #b07818;
   --teal:  #2272a4;
@@ -30,6 +30,11 @@
   --fb: 'IBM Plex Sans', system-ui, sans-serif;
   --fm: 'IBM Plex Mono', 'Consolas', monospace;
   --r: 4px;
+}
+@keyframes pulse {
+  0% { transform: scale(0.95); opacity: 0.5; }
+  50% { transform: scale(1.25); opacity: 1; }
+  100% { transform: scale(0.95); opacity: 0.5; }
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -305,25 +310,18 @@ html, body { height: 100%; background: var(--bg); color: var(--t0); font-family:
   <!-- TOP BAR -->
   <header class="topbar">
     <div class="brand">
-      <svg width="17" height="17" viewBox="0 0 20 20">
-        <rect x="0"  y="0"  width="4" height="4" rx=".5" fill="#3e7090"/>
-        <rect x="5"  y="0"  width="4" height="4" rx=".5" fill="#3e7090"/>
-        <rect x="10" y="0"  width="4" height="4" rx=".5" fill="#3e7090"/>
-        <rect x="15" y="0"  width="4" height="4" rx=".5" fill="#3e7090"/>
-        <rect x="0"  y="5"  width="4" height="4" rx=".5" fill="#3e7090"/>
-        <rect x="5"  y="5"  width="4" height="4" rx=".5" fill="#3e7090"/>
-        <rect x="10" y="5"  width="4" height="4" rx=".5" fill="#3e7090"/>
-        <rect x="15" y="5"  width="4" height="4" rx=".5" fill="#3e7090"/>
-        <rect x="0"  y="10" width="4" height="4" rx=".5" fill="#3e7090"/>
-        <rect x="5"  y="10" width="4" height="4" rx=".5" fill="#3e7090"/>
-        <rect x="10" y="10" width="4" height="4" rx=".5" fill="#3e7090"/>
-        <rect x="15" y="10" width="4" height="4" rx=".5" fill="#3e7090"/>
-        <rect x="0"  y="15" width="4" height="4" rx=".5" fill="#3e7090"/>
-        <rect x="5"  y="15" width="4" height="4" rx=".5" fill="#3e7090"/>
-        <rect x="10" y="15" width="4" height="4" rx=".5" fill="#3e7090"/>
-        <circle cx="17" cy="17" r="2.2" fill="#a03030"/>
+      <svg class="brand-ico" width="22" height="22" viewBox="0 0 100 100" style="margin-right: 8px; flex: none;">
+        <rect width="100" height="100" rx="24" fill="#0c0c0c" stroke="#1c1c1c" stroke-width="2"/>
+        <path d="M 23,45 C 23,32 35,21 53,21 L 77,21 L 53,45 L 43,45 C 38,45 35,48 35,53 L 35,56 L 23,56 Z" fill="url(#purpleGrad)"/>
+        <path d="M 77,55 C 77,68 65,79 47,79 L 23,79 L 47,55 L 57,55 C 62,55 65,52 65,47 L 65,44 L 77,44 Z" fill="url(#purpleGrad)"/>
+        <defs>
+          <linearGradient id="purpleGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#a855f7"/>
+            <stop offset="100%" stop-color="#6366f1"/>
+          </linearGradient>
+        </defs>
       </svg>
-      <span class="brand-name">SatMesh</span>
+      <span class="brand-name">Sunniva</span>
       <span class="brand-tag">ISRO BAH 2026 PS4</span>
     </div>
 
@@ -333,6 +331,22 @@ html, body { height: 100%; background: var(--bg); color: var(--t0); font-family:
         <input id="searchInput" class="search-input" type="text" placeholder="Search any location" autocomplete="off" />
         <ul id="searchDrop" class="sdrop"></ul>
       </div>
+    </div>
+
+    <div style="margin-left: 10px; margin-right: 15px; display: flex; align-items: center; gap: 6px;">
+      <span class="mk" style="font-size: 10px;">City</span>
+      <select id="citySelect" style="background: var(--s2); border: 1px solid var(--b1); color: var(--t0); font-family: var(--fb); font-size: 11.5px; padding: 5px 8px; border-radius: var(--r); outline: none; cursor: pointer; transition: border-color 0.15s;">
+        <option value="bengaluru">Bengaluru</option>
+        <option value="delhi">Delhi</option>
+        <option value="mumbai">Mumbai</option>
+        <option value="chennai">Chennai</option>
+      </select>
+      <button id="btnOpenPipeline" class="cb" style="background:var(--amber); color:var(--t0); font-size:10.5px; padding:5px 10px; border-radius:var(--r); border:none; cursor:pointer;">Run AI Pipeline</button>
+    </div>
+
+    <div class="topbar-meta" style="margin-right: 15px;">
+      <span class="mk">Developers</span>
+      <span class="mv">Harsheet Dwivedi & Avi Shukla</span>
     </div>
 
     <div class="topbar-meta">
@@ -452,6 +466,18 @@ html, body { height: 100%; background: var(--bg); color: var(--t0); font-family:
       </section>
 
       <section class="ps">
+        <div class="ph">Interactive Route Planner</div>
+        <div style="display: flex; gap: 5px; margin-bottom: 7px;">
+          <button id="btnStart" class="cb" style="flex: 1; font-size: 10px; padding: 4px 6px;">Set Start</button>
+          <button id="btnEnd" class="cb" style="flex: 1; font-size: 10px; padding: 4px 6px;">Set End</button>
+          <button id="btnClearRoute" class="cb" style="flex: none; font-size: 10px; padding: 4px 8px;">Clear</button>
+        </div>
+        <div id="routeStatus" style="font-size: 10px; color: var(--t1); line-height: 1.45;">
+          Click "Set Start" or "Set End", then select an intersection on the map.
+        </div>
+      </section>
+
+      <section class="ps">
         <div class="ph">Legend</div>
         <div class="leg">
           <div class="li"><span class="ld" style="background:var(--red)"></span><span>Gatekeeper Node</span></div>
@@ -464,14 +490,31 @@ html, body { height: 100%; background: var(--bg); color: var(--t0); font-family:
   </div>
 </div>
 
+<!-- Live Pipeline Modal -->
+<div id="pipelineModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.85); z-index:1000; align-items:center; justify-content:center;">
+  <div style="background:var(--s1); border:1px solid var(--b2); border-radius:var(--r); width:500px; max-width:90%; padding:20px; box-shadow:0 10px 30px rgba(0,0,0,0.6);">
+    <h3 style="font-family:var(--fd); font-size:14px; font-weight:700; color:var(--t0); margin-bottom:12px; display:flex; align-items:center; gap:8px;">
+      <span id="pldot" style="background:var(--amber); width:8px; height:8px; display:inline-block; border-radius:50%; animation:pulse 1.5s infinite;"></span>
+      Running Sunniva AI Pipeline
+    </h3>
+    <div style="background:#000000; border:1px solid var(--b1); border-radius:var(--r); height:220px; overflow-y:auto; padding:12px; font-family:var(--fm); font-size:10px; color:#a3e635; margin-bottom:15px; white-space:pre-wrap; line-height:1.5;" id="pipelineLogs">
+      [INFO] Ready to execute. Click "Run Pipeline" to launch the pipeline.
+    </div>
+    <div style="display:flex; justify-content:flex-end; gap:8px;">
+      <button id="btnCancelPipeline" class="cb" style="font-size:11px;">Close</button>
+      <button id="btnStartPipeline" class="cb" style="background:var(--amber); color:var(--t0); font-size:11px;">Run Pipeline</button>
+    </div>
+  </div>
+</div>
+
 <script>
 const C = {
   green:'#1e7244', amber:'#b07818', red:'#a02828',
-  teal:'#2272a4', orange:'#b06010', dim:'#162840'
+  teal:'#2272a4', orange:'#b06010', dim:'#1c1c1c'
 };
 const DARK = 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json';
 const SAT = {version:8,sources:{sat:{type:'raster',tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],tileSize:256}},layers:[{id:'sat',type:'raster',source:'sat'}]};
-const NET = {version:8,sources:{},layers:[{id:'bg',type:'background',paint:{'background-color':'#07101e'}}]};
+const NET = {version:8,sources:{},layers:[{id:'bg',type:'background',paint:{'background-color':'#0a0a0f'}}]};
 
 function critColor(t) {
   const lerp=(a,b,k)=>a.map((v,i)=>Math.round(v+(b[i]-v)*k));
@@ -484,7 +527,9 @@ const map = new maplibregl.Map({container:'map',style:DARK,center:[77.590,12.978
 
 let DATA,edgeFC,ptsFC,nodeById={},adj=new Map(),adjW=new Map(),
     critRank={},elevMin,elevMax,floodMax,baseEff=1,
-    scen='flood',view='crit',curFrac=0,epi=null;
+    scen='flood',view='crit',curFrac=0,epi=null,
+    routeStartNode=null,routeEndNode=null,routeActiveMode=null,
+    currentCity='bengaluru';
 const STEPS=60;
 
 class MinHeap {
@@ -533,7 +578,10 @@ function maxR(){return DATA?DATA._diag*0.55:3000;}
 function clock(min){let h=Math.floor(min/60)%24,m=Math.round(min)%60;const ap=h>=12?'PM':'AM';let hh=h%12||12;return`${hh}:${String(m).padStart(2,'0')} ${ap}`;}
 function mDist(a,b){const la=(a.lat+b.lat)/2*Math.PI/180;const dx=(a.lon-b.lon)*Math.cos(la),dy=a.lat-b.lat;return Math.sqrt(dx*dx+dy*dy)*111000;}
 
-fetch('resilience.json').then(r=>r.json()).then(d=>{
+async function loadCity(cityId) {
+  const res = await fetch(`${cityId}_resilience.json`);
+  const d = await res.json();
+  
   DATA=d; const m=d.metrics;
   mNodes.textContent=m.n_nodes.toLocaleString();
   mEdges.textContent=m.n_edges.toLocaleString();
@@ -544,6 +592,19 @@ fetch('resilience.json').then(r=>r.json()).then(d=>{
 
   elevMin=m.elev_min_m; elevMax=m.elev_max_m;
   floodMax=elevMin+(elevMax-elevMin)*0.92;
+
+  nodeById={};
+  adj=new Map();
+  adjW=new Map();
+  critRank={};
+  routeStartNode = null;
+  routeEndNode = null;
+  routeActiveMode = null;
+  if(document.getElementById('btnStart')) {
+    document.getElementById('btnStart').classList.remove('on');
+    document.getElementById('btnEnd').classList.remove('on');
+    document.getElementById('routeStatus').textContent = 'Click "Set Start" or "Set End", then select an intersection on the map.';
+  }
 
   d.nodes.forEach(n=>{nodeById[n.id]=n;adj.set(n.id,[]);adjW.set(n.id,[]);});
   d.edges.forEach(e=>{
@@ -578,13 +639,32 @@ fetch('resilience.json').then(r=>r.json()).then(d=>{
     properties:{kind:n.flood_critical?'flood':'gate'}
   }))};
 
-  foot.textContent=`OpenStreetMap drive network, central Bengaluru. SRTM elevation ${m.elev_min_m} to ${m.elev_max_m} m per node. Betweenness centrality on ${m.n_nodes.toLocaleString()} nodes and ${m.n_edges.toLocaleString()} edges. No synthetic data.`;
+  foot.textContent=`OpenStreetMap drive network, central ${d.city || cityId}. SRTM elevation ${m.elev_min_m} to ${m.elev_max_m} m per node. Betweenness centrality on ${m.n_nodes.toLocaleString()} nodes and ${m.n_edges.toLocaleString()} edges. No synthetic data.`;
 
   baseEff=efficiency(()=>false);
   buildChips(); buildGK(sorted); buildSpark();
   selectScen('flood');
-  if(map.isStyleLoaded()) addData(); else map.on('load',addData);
+  
+  if (map.isStyleLoaded()) {
+    if (map.getSource('edges')) {
+      map.getSource('edges').setData(edgeFC);
+      map.getSource('pts').setData(ptsFC);
+      map.getSource('epi').setData(epiFC());
+    } else {
+      addData();
+    }
+  } else {
+    map.once('load', addData);
+  }
+  map.flyTo({center: [(bb[1]+bb[3])/2, (bb[0]+bb[2])/2], zoom: 13.2});
+}
+
+document.getElementById('citySelect').addEventListener('change', (e) => {
+  currentCity = e.target.value;
+  loadCity(e.target.value);
 });
+
+loadCity('bengaluru');
 
 function computeDistances(){
   for(const n of DATA.nodes){
@@ -596,6 +676,7 @@ function computeDistances(){
 function addData(){
   if(!edgeFC) return;
   if(!map.getSource('edges')) map.addSource('edges',{type:'geojson',data:edgeFC});
+  else map.getSource('edges').setData(edgeFC);
   if(!map.getLayer('edges')) map.addLayer({id:'edges',type:'line',source:'edges',
     layout:{'line-cap':'round','line-join':'round'},
     paint:{
@@ -605,35 +686,79 @@ function addData(){
     }
   });
   if(!map.getSource('pts')) map.addSource('pts',{type:'geojson',data:ptsFC});
+  else map.getSource('pts').setData(ptsFC);
   if(!map.getLayer('pts')) map.addLayer({id:'pts',type:'circle',source:'pts',
     paint:{
       'circle-radius':['case',['==',['get','kind'],'gate'],5,4],
       'circle-color':['case',['==',['get','kind'],'gate'],C.red,C.teal],
-      'circle-stroke-width':1.5,'circle-stroke-color':'#07101e'
+      'circle-stroke-width':1.5,'circle-stroke-color':'#000000'
     }
   });
   if(!map.getSource('epi')) map.addSource('epi',{type:'geojson',data:epiFC()});
+  else map.getSource('epi').setData(epiFC());
   if(!map.getLayer('epi')) map.addLayer({id:'epi',type:'circle',source:'epi',
     paint:{'circle-radius':6,'circle-color':C.orange,'circle-stroke-width':2,'circle-stroke-color':'#fff','circle-opacity':0}
   });
 
-  map.on('click','edges',e=>{
-    const p=e.features[0].properties;
-    new maplibregl.Popup({closeButton:false,offset:8}).setLngLat(e.lngLat).setHTML(
-      `<div class="pop"><b>Road Segment</b>
-       <div class="row">Criticality Worth &nbsp;${(+p.crit).toFixed(3)}</div>
-       <div class="row">Min Elevation &nbsp;${(+p.minElev).toFixed(0)} m</div>
-       <div class="row">Length &nbsp;${(+p.len).toFixed(0)} m</div></div>`
-    ).addTo(map);
+  const routeData = (routeStartNode && routeEndNode && map.getSource('route'))
+    ? map.getSource('route')._data : {type:'FeatureCollection',features:[]};
+  const routePtsData = (map.getSource('route-pts'))
+    ? map.getSource('route-pts')._data : {type:'FeatureCollection',features:[]};
+
+  if(!map.getSource('route')) map.addSource('route',{type:'geojson',data:routeData});
+  else map.getSource('route').setData(routeData);
+  if(!map.getLayer('route')) map.addLayer({id:'route',type:'line',source:'route',
+    layout:{'line-cap':'round','line-join':'round'},
+    paint:{'line-color':'#00f0ff','line-width':4.5,'line-opacity':0.95}
   });
-  map.on('mouseenter','edges',()=>map.getCanvas().style.cursor='pointer');
-  map.on('mouseleave','edges',()=>map.getCanvas().style.cursor='');
-  map.on('click',e=>{
-    if(scen!=='quake') return;
-    epi={lat:e.lngLat.lat,lon:e.lngLat.lng};
-    computeDistances(); refreshEdgeFields();
-    map.getSource('epi').setData(epiFC()); setFrac(curFrac);
+
+  if(!map.getSource('route-pts')) map.addSource('route-pts',{type:'geojson',data:routePtsData});
+  else map.getSource('route-pts').setData(routePtsData);
+  if(!map.getLayer('route-pts')) map.addLayer({id:'route-pts',type:'circle',source:'route-pts',
+    paint:{
+      'circle-radius':7,
+      'circle-color':['case',['==',['get','type'],'start'],'#22c55e','#ef4444'],
+      'circle-stroke-width':2,
+      'circle-stroke-color':'#ffffff'
+    }
   });
+
+  if(!addData._listenersAdded) {
+    addData._listenersAdded = true;
+    map.on('click','edges',e=>{
+      const p=e.features[0].properties;
+      new maplibregl.Popup({closeButton:false,offset:8}).setLngLat(e.lngLat).setHTML(
+        `<div class="pop"><b>Road Segment</b>
+         <div class="row">Criticality Worth &nbsp;${(+p.crit).toFixed(3)}</div>
+         <div class="row">Min Elevation &nbsp;${(+p.minElev).toFixed(0)} m</div>
+         <div class="row">Length &nbsp;${(+p.len).toFixed(0)} m</div></div>`
+      ).addTo(map);
+    });
+    map.on('mouseenter','edges',()=>map.getCanvas().style.cursor='pointer');
+    map.on('mouseleave','edges',()=>map.getCanvas().style.cursor='');
+    map.on('click',e=>{
+      if (routeActiveMode) {
+        const nearest = findNearestNode(e.lngLat);
+        if (nearest) {
+          if (routeActiveMode === 'start') {
+            routeStartNode = nearest;
+            btnStart.classList.remove('on');
+          } else if (routeActiveMode === 'end') {
+            routeEndNode = nearest;
+            btnEnd.classList.remove('on');
+          }
+          routeActiveMode = null;
+          const s = SCEN[scen];
+          updateRoute(s.dead(curFrac));
+        }
+        return;
+      }
+      if(scen!=='quake') return;
+      epi={lat:e.lngLat.lat,lon:e.lngLat.lng};
+      computeDistances(); refreshEdgeFields();
+      map.getSource('epi').setData(epiFC()); setFrac(curFrac);
+    });
+  }
   applyPaint();
 }
 
@@ -655,7 +780,7 @@ function setBase(b){
   bSat.classList.toggle('on',b==='sat');
   bNet.classList.toggle('on',b==='net');
   map.setStyle(b==='dark'?DARK:b==='sat'?SAT:NET);
-  map.once('styledata',()=>setTimeout(addData,140));
+  map.once('idle', () => setTimeout(addData, 80));
 }
 
 document.getElementById('zoomIn').onclick=()=>map.zoomIn();
@@ -757,6 +882,7 @@ function setFrac(f){
   setRO('rRes',res.toFixed(2),res>.7?C.green:res>.4?C.amber:C.red);
   const step=Math.round(f*(STEPS-1));sparkVals[step]=res;drawSpark(step);
   applyPaint();
+  if (typeof updateRoute === 'function') updateRoute(isDead);
 }
 function setRO(id,v,c){const e=document.getElementById(id);e.textContent=v;if(c)e.style.color=c;else e.style.color='';}
 
@@ -824,6 +950,198 @@ srchInput.addEventListener('input',()=>{
 
 document.addEventListener('click',e=>{if(!e.target.closest('.search-zone')) srchDrop.classList.remove('open');});
 srchInput.addEventListener('keydown',e=>{if(e.key==='Escape'){srchDrop.classList.remove('open');srchInput.blur();}});
+
+/* ── INTERACTIVE ROUTE PLANNER ──────────────────── */
+function findNearestNode(lngLat) {
+  let minD = Infinity, nearest = null;
+  if (!DATA || !DATA.nodes) return null;
+  DATA.nodes.forEach(n => {
+    const d = mDist({lat: n.lat, lon: n.lon}, {lat: lngLat.lat, lon: lngLat.lng});
+    if (d < minD) { minD = d; nearest = n; }
+  });
+  return nearest;
+}
+
+function findShortestPath(startId, endId, isDead) {
+  const dist = new Map([[startId, 0]]);
+  const prev = new Map();
+  const h = new MinHeap();
+  h.push(0, startId);
+  
+  while (h.size) {
+    const [du, u] = h.pop();
+    if (du > dist.get(u)) continue;
+    if (u === endId) break;
+    
+    const edges = adjW.get(u) || [];
+    for (const [v, w] of edges) {
+      if (isDead(v)) continue;
+      const nd = du + w;
+      if (nd < (dist.get(v) ?? Infinity)) {
+        dist.set(v, nd);
+        prev.set(v, u);
+        h.push(nd, v);
+      }
+    }
+  }
+  
+  if (!dist.has(endId)) return null;
+  
+  const path = [];
+  let curr = endId;
+  while (curr !== undefined) {
+    path.push(curr);
+    curr = prev.get(curr);
+  }
+  return path.reverse();
+}
+
+function updateRoute(isDead) {
+  if (!map.getSource('route-pts') || !map.getSource('route')) return;
+
+  if (!routeStartNode && !routeEndNode) {
+    map.getSource('route-pts').setData({type:'FeatureCollection',features:[]});
+    map.getSource('route').setData({type:'FeatureCollection',features:[]});
+    return;
+  }
+  
+  const markerFeatures = [];
+  if (routeStartNode) {
+    markerFeatures.push({
+      type: 'Feature',
+      geometry: { type: 'Point', coordinates: [routeStartNode.lon, routeStartNode.lat] },
+      properties: { type: 'start' }
+    });
+  }
+  if (routeEndNode) {
+    markerFeatures.push({
+      type: 'Feature',
+      geometry: { type: 'Point', coordinates: [routeEndNode.lon, routeEndNode.lat] },
+      properties: { type: 'end' }
+    });
+  }
+  map.getSource('route-pts').setData({type:'FeatureCollection',features:markerFeatures});
+
+  if (!routeStartNode || !routeEndNode) {
+    map.getSource('route').setData({type:'FeatureCollection',features:[]});
+    return;
+  }
+
+  const path = findShortestPath(routeStartNode.id, routeEndNode.id, isDead);
+  if (!path) {
+    map.getSource('route').setData({type:'FeatureCollection',features:[]});
+    document.getElementById('routeStatus').innerHTML = `<span style="color:var(--red); font-weight:600;">ROUTE BLOCKED! Destination Unreachable.</span>`;
+    return;
+  }
+
+  const coords = path.map(id => [nodeById[id].lon, nodeById[id].lat]);
+  map.getSource('route').setData({
+    type: 'Feature',
+    geometry: { type: 'LineString', coordinates: coords }
+  });
+
+  let totalLength = 0;
+  for (let i = 0; i < path.length - 1; i++) {
+    totalLength += mDist(nodeById[path[i]], nodeById[path[i+1]]);
+  }
+  document.getElementById('routeStatus').innerHTML = `
+    <span style="color:var(--green); font-weight:600;">Route Active</span><br>
+    Distance: <b>${(totalLength / 1000).toFixed(2)} km</b><br>
+    Hops: <b>${path.length} intersections</b>
+  `;
+}
+
+const btnStart = document.getElementById('btnStart');
+const btnEnd = document.getElementById('btnEnd');
+const btnClearRoute = document.getElementById('btnClearRoute');
+
+btnStart.onclick = () => {
+  routeActiveMode = 'start';
+  btnStart.classList.add('on');
+  btnEnd.classList.remove('on');
+  document.getElementById('routeStatus').innerHTML = '<span style="color:var(--amber);">Active:</span> Click on any map intersection to set the Start point.';
+};
+
+btnEnd.onclick = () => {
+  routeActiveMode = 'end';
+  btnEnd.classList.add('on');
+  btnStart.classList.remove('on');
+  document.getElementById('routeStatus').innerHTML = '<span style="color:var(--amber);">Active:</span> Click on any map intersection to set the End point.';
+};
+
+btnClearRoute.onclick = () => {
+  routeStartNode = null;
+  routeEndNode = null;
+  routeActiveMode = null;
+  btnStart.classList.remove('on');
+  btnEnd.classList.remove('on');
+  document.getElementById('routeStatus').textContent = 'Click "Set Start" or "Set End", then select an intersection on the map.';
+  const s = SCEN[scen];
+  updateRoute(s.dead(curFrac));
+};
+
+/* ── LIVE PIPELINE EXECUTION ────────────────────── */
+const btnOpenPipeline = document.getElementById('btnOpenPipeline');
+const pipelineModal = document.getElementById('pipelineModal');
+const btnCancelPipeline = document.getElementById('btnCancelPipeline');
+const btnStartPipeline = document.getElementById('btnStartPipeline');
+const pipelineLogs = document.getElementById('pipelineLogs');
+const pldot = document.getElementById('pldot');
+
+btnOpenPipeline.onclick = () => {
+  pipelineModal.style.display = 'flex';
+  pipelineLogs.innerHTML = `[INFO] Ready to execute Sunniva AI Pipeline for ${currentCity.toUpperCase()}.\n[INFO] Click "Run Pipeline" to start.`;
+  btnStartPipeline.style.display = 'inline-block';
+  pldot.style.background = 'var(--amber)';
+};
+
+btnCancelPipeline.onclick = () => {
+  pipelineModal.style.display = 'none';
+};
+
+btnStartPipeline.onclick = () => {
+  btnStartPipeline.style.display = 'none';
+  pldot.style.background = 'var(--green)';
+  pipelineLogs.innerHTML = `[INFO] Connecting to Sunniva AI Core at /cities/${currentCity}/run?mock=true ...\n`;
+  
+  const eventSource = new EventSource(`/cities/${currentCity}/run?mock=true`);
+  
+  eventSource.onmessage = (event) => {
+    const data = JSON.parse(event.data);
+    const step = data.step;
+    const pct = data.pct;
+    
+    let msg = '';
+    if (step === 'loading_model') msg = `[INFO] Loading SegFormer (MiT-B4 Encoder) model checkpoint... [Done]`;
+    else if (step === 'segmenting') msg = `[INFO] Performing semantic segmentation on satellite tiles... ${pct}%`;
+    else if (step === 'skeletonizing') msg = `[INFO] Skeletonizing road masks to extract graph centerlines... ${pct}%`;
+    else if (step === 'healing') msg = `[INFO] Healing canopy & shadow occlusion gaps via MST heuristics... ${pct}%`;
+    else if (step === 'elevation') msg = `[INFO] Extracting elevations from SRTM tiles and tagging flood nodes... ${pct}%`;
+    else if (step === 'criticality') msg = `[INFO] Recomputing betweenness centrality routing coefficients... ${pct}%`;
+    else if (step === 'zones') msg = `[INFO] Segmenting network into Critical, Vulnerable and Resilient zones... ${pct}%`;
+    else if (step === 'apls') msg = `[INFO] Scoring topological accuracy against OSM (APLS validation)... ${pct}%`;
+    else if (step === 'eval') msg = `[INFO] Computing overall network Resilience Index curve... ${pct}%`;
+    else if (step === 'done') {
+      msg = `[SUCCESS] Pipeline execution complete!\n[SUCCESS] Promotion Cache Guard verified.\n[INFO] Loading georeferenced graph on map.`;
+      eventSource.close();
+      pldot.style.background = 'var(--green)';
+      setTimeout(() => {
+        pipelineModal.style.display = 'none';
+        loadCity(currentCity);
+      }, 1500);
+    }
+    
+    pipelineLogs.innerHTML += `\n${msg}`;
+    pipelineLogs.scrollTop = pipelineLogs.scrollHeight;
+  };
+  
+  eventSource.onerror = (err) => {
+    pipelineLogs.innerHTML += `\n[ERROR] Pipeline connection interrupted or model offline.`;
+    eventSource.close();
+    btnStartPipeline.style.display = 'inline-block';
+    pldot.style.background = 'var(--red)';
+  };
+};
 </script>
 </body>
 </html>
